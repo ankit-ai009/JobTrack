@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: jobtrack-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate
+    startCommand: gunicorn config.wsgi
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: DEBUG
+        value: "0"
+      - key: DATABASE_URL        # Neon connection string
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CORS_ORIGINS        # your static site URL, e.g. https://jobtrack-web.onrender.com
+        sync: false
+  - type: web
+    name: jobtrack-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL        # your API URL, e.g. https://jobtrack-api.onrender.com
+        sync: false
